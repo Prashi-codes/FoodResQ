@@ -1,0 +1,167 @@
+
+.create-surplus-main {
+  width: min(900px, 92%);
+  margin: 45px auto;
+  padding-bottom: 50px;
+}
+
+.create-surplus-heading {
+  margin-bottom: 28px;
+}
+
+.create-surplus-heading h1 {
+  margin: 10px 0;
+  color: #183b2b;
+  font-size: 32px;
+}
+
+.create-surplus-heading p {
+  color: #68776e;
+  line-height: 1.6;
+}
+
+.surplus-form {
+  background: #ffffff;
+  border: 1px solid #e5eee7;
+  border-radius: 16px;
+  padding: 30px;
+  box-shadow: 0 8px 30px rgba(25, 70, 42, 0.05);
+}
+
+.surplus-form-section {
+  margin-bottom: 30px;
+}
+
+.surplus-form-section h2 {
+  color: #214d35;
+  font-size: 19px;
+  margin-bottom: 20px;
+}
+
+.surplus-form label {
+  display: block;
+  margin: 15px 0 8px;
+  color: #354b3d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.surplus-form input,
+.surplus-form select,
+.surplus-form textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #dce7df;
+  border-radius: 9px;
+  background: #fbfdfb;
+  color: #26382d;
+  font: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.surplus-form input:focus,
+.surplus-form select:focus,
+.surplus-form textarea:focus {
+  border-color: #31965a;
+  box-shadow: 0 0 0 3px rgba(49, 150, 90, 0.1);
+}
+
+.surplus-form textarea {
+  resize: vertical;
+}
+
+.surplus-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.surplus-back-link {
+  color: #267345;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.surplus-back-link:hover {
+  text-decoration: underline;
+}
+
+.surplus-submit-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #25834b;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.surplus-submit-btn:hover {
+  background: #196b3a;
+}
+
+.surplus-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.surplus-form-error,
+.surplus-form-success {
+  padding: 13px 15px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.surplus-form-error {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.surplus-form-success {
+  background: #eaf8ee;
+  color: #176b35;
+}
+
+@media (max-width: 650px) {
+  .create-surplus-main {
+    margin-top: 28px;
+  }
+
+  .create-surplus-heading h1 {
+    font-size: 25px;
+  }
+
+  .surplus-form {
+    padding: 20px 16px;
+  }
+
+  .surplus-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .dashboard-nav-right {
+    gap: 10px;
+  }
+
+  .surplus-back-link {
+    font-size: 12px;
+  }
+}
+
+/* REGISTERED PICKUP ADDRESS HINT */
+
+.pickup-address-hint {
+  display: block;
+  margin-top: 7px;
+  margin-bottom: 16px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}

@@ -54,5 +54,4 @@ const foodRecordSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
 module.exports = mongoose.model("FoodRecord", foodRecordSchema);

@@ -4,6 +4,32 @@ import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService";
 import "./Auth.css";
 
+function AuthBrandPanel() {
+  return (
+    <aside className="auth-visual">
+      <Link to="/" className="auth-logo">
+        <span className="auth-logo-mark">F</span>
+        <span>FoodResq</span>
+      </Link>
+
+      <div className="auth-visual-content">
+        <span className="auth-eyebrow">BE PART OF THE CHANGE</span>
+        <div className="auth-clock">♡</div>
+        <h2>Small actions. Bigger impact.</h2>
+        <p>
+          Join donors, NGOs and volunteers working together to
+          rescue surplus food and make it count.
+        </p>
+      </div>
+
+      <div className="auth-visual-footer">
+        <span>FoodResq</span>
+        <span>Making every meal matter.</span>
+      </div>
+    </aside>
+  );
+}
+
 function Register() {
   const navigate = useNavigate();
 
@@ -57,179 +83,235 @@ function Register() {
 
     try {
       await registerUser(formData);
-
       alert("Registration successful! Please log in.");
       navigate("/login");
-
     } catch (err) {
-      setError(err.message);
-
+      setError(err.message || "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-brand">
-        <Link to="/" className="brand">
-          <span className="brand-icon">F</span>
-          FOOD<span>RESQ</span>
-        </Link>
+    <div className="auth-layout">
+      <AuthBrandPanel />
 
-        <p>Rescue food. Reduce waste.</p>
-      </div>
+      <main className="auth-main register-main">
+        <div className="auth-top-link">
+          <span>Already a member?</span>
+          <Link to="/login">Sign in</Link>
+        </div>
 
-      <div className="auth-container">
-        <div className="auth-card">
+        <section className="auth-form-wrapper register-wrapper">
+          <div className="auth-tabs">
+            <Link to="/login" className="auth-tab">
+              Sign in
+            </Link>
+            <Link to="/register" className="auth-tab active">
+              Create account
+            </Link>
+          </div>
 
           <div className="auth-heading">
-            <span>JOIN OUR COMMUNITY</span>
-            <h1>Create your account</h1>
-            <p>Start making a difference with FOODRESQ.</p>
+            <span className="auth-section-label">JOIN FOODRESQ</span>
+            <h1>Create your account.</h1>
+            <p>Choose your role and become part of the movement.</p>
           </div>
 
           {error && (
-            <div className="auth-error">{error}</div>
+            <div className="auth-error" role="alert">
+              {error}
+            </div>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <div className="auth-field">
+              <label htmlFor="register-name">Full name *</label>
+              <input
+                id="register-name"
+                type="text"
+                name="name"
+                placeholder="Enter your full name"
+                value={formData.name}
+                onChange={handleChange}
+                autoComplete="name"
+                required
+              />
+            </div>
 
-            <label>Full Name *</label>
-            <input
-              type="text"
-              name="name"
-              placeholder="Enter your full name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-            />
+            <div className="auth-field">
+              <label htmlFor="register-email">Email address *</label>
+              <input
+                id="register-email"
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                value={formData.email}
+                onChange={handleChange}
+                autoComplete="email"
+                required
+              />
+            </div>
 
-            <label>Email Address *</label>
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
+            <div className="auth-field">
+              <label htmlFor="register-phone">Phone number</label>
+              <input
+                id="register-phone"
+                type="tel"
+                name="phone"
+                placeholder="Enter your phone number"
+                value={formData.phone}
+                onChange={handleChange}
+                autoComplete="tel"
+              />
+            </div>
 
-            <label>Password *</label>
-            <input
-              type="password"
-              name="password"
-              placeholder="Create a password (minimum 8 characters)"
-              value={formData.password}
-              onChange={handleChange}
-              minLength="8"
-              required
-            />
+            <div className="auth-field">
+              <label htmlFor="register-password">Create password *</label>
+              <input
+                id="register-password"
+                type="password"
+                name="password"
+                placeholder="Minimum 8 characters"
+                value={formData.password}
+                onChange={handleChange}
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+              <small className="auth-hint">
+                Use at least 8 characters.
+              </small>
+            </div>
 
-            <label>Phone Number</label>
-            <input
-              type="tel"
-              name="phone"
-              placeholder="Enter your phone number"
-              value={formData.phone}
-              onChange={handleChange}
-            />
-
-            <label>Account Type *</label>
-            <select
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              required
-            >
-              <option value="customer">Customer</option>
-              <option value="ngo">NGO</option>
-              <option value="volunteer">Volunteer</option>
-              <option value="provider">Food Provider</option>
-            </select>
+            <div className="auth-field">
+              <label htmlFor="register-role">I want to join as *</label>
+              <select
+                id="register-role"
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+                required
+              >
+                <option value="customer">Customer</option>
+                <option value="ngo">NGO</option>
+                <option value="volunteer">Volunteer</option>
+                <option value="provider">Food Provider</option>
+              </select>
+            </div>
 
             {formData.role === "provider" && (
               <div className="provider-registration-details">
-
-                <div className="auth-heading">
-                  <span>BUSINESS INFORMATION</span>
-                  <h2>Provider Details</h2>
-                  <p>Enter your actual hotel or business information.</p>
+                <div className="provider-section-heading">
+                  <span className="auth-section-label">
+                    BUSINESS INFORMATION
+                  </span>
+                  <h2>Tell us about your business.</h2>
+                  <p>
+                    These details help collectors identify your
+                    food business and pickup location.
+                  </p>
                 </div>
 
-                <label>Hotel / Restaurant Name *</label>
-                <input
-                  type="text"
-                  name="businessName"
-                  placeholder="e.g. Green Leaf Restaurant"
-                  value={formData.businessName}
-                  onChange={handleChange}
-                  required
-                />
+                <div className="auth-field">
+                  <label htmlFor="business-name">
+                    Hotel / Restaurant name *
+                  </label>
+                  <input
+                    id="business-name"
+                    type="text"
+                    name="businessName"
+                    placeholder="Your business name"
+                    value={formData.businessName}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
 
-                <label>Business Type *</label>
-                <select
-                  name="businessType"
-                  value={formData.businessType}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="Hotel">Hotel</option>
-                  <option value="Restaurant">Restaurant</option>
-                  <option value="Bakery">Bakery</option>
-                  <option value="Canteen">Canteen</option>
-                  <option value="Catering Service">Catering Service</option>
-                  <option value="Other">Other</option>
-                </select>
+                <div className="auth-field">
+                  <label htmlFor="business-type">Business type *</label>
+                  <select
+                    id="business-type"
+                    name="businessType"
+                    value={formData.businessType}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="Hotel">Hotel</option>
+                    <option value="Restaurant">Restaurant</option>
+                    <option value="Bakery">Bakery</option>
+                    <option value="Canteen">Canteen</option>
+                    <option value="Catering Service">Catering Service</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
 
-                <label>Business Address *</label>
-                <textarea
-                  name="businessAddress"
-                  placeholder="Enter complete business address"
-                  rows="3"
-                  value={formData.businessAddress}
-                  onChange={handleChange}
-                  required
-                />
+                <div className="auth-field">
+                  <label htmlFor="business-address">
+                    Business address *
+                  </label>
+                  <textarea
+                    id="business-address"
+                    name="businessAddress"
+                    placeholder="Enter complete business address"
+                    rows={3}
+                    value={formData.businessAddress}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
 
-                <label>Business Contact Number *</label>
-                <input
-                  type="tel"
-                  name="businessPhone"
-                  placeholder="Enter business contact number"
-                  value={formData.businessPhone}
-                  onChange={handleChange}
-                  required
-                />
-
+                <div className="auth-field">
+                  <label htmlFor="business-phone">
+                    Business contact number *
+                  </label>
+                  <input
+                    id="business-phone"
+                    type="tel"
+                    name="businessPhone"
+                    placeholder="Enter business contact number"
+                    value={formData.businessPhone}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
               </div>
             )}
 
             {formData.role !== "provider" && (
-              <>
-                <label>Address</label>
+              <div className="auth-field">
+                <label htmlFor="register-address">Address</label>
                 <textarea
+                  id="register-address"
                   name="address"
                   placeholder="Enter your address"
+                  rows={3}
                   value={formData.address}
                   onChange={handleChange}
-                  rows="3"
                 />
-              </>
+              </div>
             )}
 
-            <button type="submit" disabled={loading}>
-              {loading ? "Creating Account..." : "Create Account"}
+            <button
+              type="submit"
+              className="auth-submit"
+              disabled={loading}
+            >
+              {loading ? "Creating account..." : "Create my account"}
+              {!loading && <span>→</span>}
             </button>
-
           </form>
 
-          <div className="auth-switch">
-            Already have an account? <Link to="/login">Login</Link>
+          <div className="auth-bottom-note">
+            By creating an account, you agree to provide accurate
+            information and follow FoodResq food-safety guidelines.
           </div>
 
-        </div>
-      </div>
+          <p className="auth-mobile-switch">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </p>
+        </section>
+      </main>
     </div>
   );
 }

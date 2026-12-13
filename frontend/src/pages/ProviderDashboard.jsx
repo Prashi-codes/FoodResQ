@@ -13,7 +13,8 @@ function ProviderDashboard() {
   const [error, setError] = useState("");
   const [actionLoading, setActionLoading] = useState("");
 
-  // AI PREDICTION STATE
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   const [predictionInput, setPredictionInput] = useState({
     category: "Meals",
     meal_period: "Lunch",
@@ -25,7 +26,6 @@ function ProviderDashboard() {
   const [predictionLoading, setPredictionLoading] = useState(false);
   const [predictionError, setPredictionError] = useState("");
 
-  // LOAD PROVIDER DASHBOARD
   const loadDashboard = useCallback(async () => {
     const token = localStorage.getItem("foodresq_token");
 
@@ -91,16 +91,14 @@ function ProviderDashboard() {
     }
   }, [navigate]);
 
-  // INITIAL DASHBOARD LOAD
   useEffect(() => {
-    async function fetchDashboard() {
+    const fetchData = async () => {
       await loadDashboard();
-    }
+    };
 
-    fetchDashboard();
+    fetchData();
   }, [loadDashboard]);
 
-  // AI SURPLUS PREDICTION
   async function handlePrediction(event) {
     event.preventDefault();
 
@@ -164,7 +162,6 @@ function ProviderDashboard() {
     }
   }
 
-  // UPDATE COLLECTION REQUEST
   async function updateRequest(collectionId, action) {
     const token = localStorage.getItem("foodresq_token");
 
@@ -192,8 +189,7 @@ function ProviderDashboard() {
 
       if (!response.ok) {
         throw new Error(
-          data.message ||
-          "Unable to update collection request."
+          data.message || "Unable to update collection request."
         );
       }
 
@@ -205,13 +201,15 @@ function ProviderDashboard() {
     }
   }
 
-  // LOGOUT
   function handleLogout() {
     localStorage.removeItem("foodresq_token");
     navigate("/login");
   }
 
-  // COLLECTION STATUS STYLE
+  function closeSidebar() {
+    setSidebarOpen(false);
+  }
+
   function getCollectionStatusClass(status) {
     switch (status) {
       case "Requested":
@@ -227,7 +225,6 @@ function ProviderDashboard() {
     }
   }
 
-  // LISTING STATUS STYLE
   function getListingStatusClass(status) {
     switch (status) {
       case "Available":
@@ -243,608 +240,785 @@ function ProviderDashboard() {
     }
   }
 
-  // LISTING STATISTICS
   const availableCount = listings.filter(
-    (item) => item.status === "Available"
+    item =>
+      item.status === "Available" &&
+      new Date(item.availableUntil) > new Date()
   ).length;
 
   const partialCount = listings.filter(
-    (item) => item.status === "Partially Collected"
+    item => item.status === "Partially Collected"
   ).length;
 
   const collectedCount = listings.filter(
-    (item) => item.status === "Collected"
+    item => item.status === "Collected"
   ).length;
 
   const expiredCount = listings.filter(
-    (item) =>
+    item =>
       item.status === "Expired" ||
-      new Date(item.availableUntil) <= new Date()
+      (
+        item.status !== "Collected" &&
+        new Date(item.availableUntil) <= new Date()
+      )
   ).length;
 
-  // LOADING SCREEN
+  const pendingRequests = collections.filter(
+    item => item.status === "Requested"
+  ).length;
+
   if (loading) {
     return (
       <div className="dashboard-loading">
-        <h2>Loading Provider Dashboard...</h2>
+        <h2>Loading FOODRESQ Dashboard...</h2>
+        <p>Preparing your food rescue workspace.</p>
       </div>
     );
   }
 
   return (
-    <div className="dashboard-page">
+    <div className="dashboard-page provider-dashboard-page">
 
-      {/* NAVBAR */}
-      <header className="dashboard-navbar">
-        <Link to="/" className="brand">
+      {/* MOBILE SIDEBAR OVERLAY */}
+      {sidebarOpen && (
+        <div
+          className="provider-sidebar-overlay"
+          onClick={closeSidebar}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* SIDEBAR */}
+      <aside
+        id="provider-sidebar"
+        className={`provider-sidebar ${
+          sidebarOpen ? "sidebar-open" : ""
+        }`}
+      >
+        <Link
+          to="/"
+          className="provider-sidebar-brand"
+          onClick={closeSidebar}
+        >
           <span className="brand-icon">F</span>
           FOOD<span>RESQ</span>
         </Link>
 
-        <div className="dashboard-nav-right">
-          <Link
-            to="/provider-profile"
-            className="provider-profile-link"
+        <div className="provider-sidebar-label">
+          WORKSPACE
+        </div>
+
+        <nav className="provider-sidebar-nav">
+          <a
+            href="#overview"
+            className="active"
+            onClick={closeSidebar}
           >
-            <span>👤</span> My Profile
+            <span>▦</span>
+            Overview
+          </a>
+
+          <a
+            href="#ai-prediction"
+            onClick={closeSidebar}
+          >
+            <span>✦</span>
+            AI Prediction
+          </a>
+
+          <a
+            href="#listings"
+            onClick={closeSidebar}
+          >
+            <span>▤</span>
+            My Listings
+          </a>
+
+          <a
+            href="#requests"
+            onClick={closeSidebar}
+          >
+            <span>⇄</span>
+            Collection Requests
+
+            {pendingRequests > 0 && (
+              <small>{pendingRequests}</small>
+            )}
+          </a>
+
+          <Link
+            to="/food-records"
+            onClick={closeSidebar}
+          >
+            <span>▧</span>
+            Food Records
           </Link>
 
-          <span>Provider Dashboard</span>
+          <Link
+            to="/provider-profile"
+            onClick={closeSidebar}
+          >
+            <span>◉</span>
+            Business Profile
+          </Link>
+        </nav>
 
-          <button onClick={handleLogout} className="logout-btn">
-            Logout
+        <div className="provider-sidebar-bottom">
+          <div className="provider-sidebar-note">
+            <strong>Every meal matters.</strong>
+            <p>Your surplus can make a difference.</p>
+          </div>
+
+          <button
+            onClick={handleLogout}
+            className="provider-sidebar-logout"
+          >
+            ↪ Logout
           </button>
         </div>
-      </header>
+      </aside>
 
-      <main className="dashboard-main">
+      {/* MAIN CONTENT */}
+      <main className="provider-dashboard-content">
 
-        {/* WELCOME SECTION */}
-        <section className="dashboard-welcome">
-          <div>
-            <span className="dashboard-eyebrow">
-              FOOD PROVIDER DASHBOARD
-            </span>
+        {/* TOP BAR */}
+        <header className="provider-topbar">
 
-            <h1>Manage Your Food Rescue</h1>
+          {/* MOBILE HAMBURGER */}
+          <button
+            type="button"
+            className="provider-menu-toggle"
+            onClick={() => setSidebarOpen(prev => !prev)}
+            aria-label={
+              sidebarOpen
+                ? "Close navigation menu"
+                : "Open navigation menu"
+            }
+            aria-expanded={sidebarOpen}
+            aria-controls="provider-sidebar"
+          >
+            {sidebarOpen ? "✕" : "☰"}
+          </button>
 
-            <p>
-              Manage your surplus food, track customer requests
-              and help good food reach people who need it.
-            </p>
+          <div className="provider-topbar-title">
+            <span>FOOD PROVIDER WORKSPACE</span>
+            <h2>Dashboard Overview</h2>
           </div>
 
-          <div className="welcome-icon">🍱</div>
-        </section>
+          <div className="provider-topbar-actions">
+            <Link to="/provider-profile">
+              My Profile
+            </Link>
 
-        {/* ERROR MESSAGE */}
-        {error && (
-          <div className="dashboard-error">
-            {error}
+            <div className="provider-avatar">P</div>
           </div>
-        )}
 
-        {/* AI SURPLUS PREDICTION */}
-        <section className="dashboard-section ai-prediction-section">
+        </header>
 
-          <div className="dashboard-section-heading">
+        {/* DASHBOARD BODY */}
+        <div className="provider-dashboard-main">
+
+          {/* WELCOME */}
+          <section
+            id="overview"
+            className="provider-welcome"
+          >
             <div>
-              <span>ARTIFICIAL INTELLIGENCE</span>
-              <h2>AI Surplus Food Prediction</h2>
+              <span className="provider-welcome-label">
+                WELCOME TO FOODRESQ
+              </span>
+
+              <h1>Manage Your Food Rescue</h1>
+
               <p>
-                Estimate food consumption and identify possible surplus
-                before publishing a food listing.
+                Track your surplus food, manage collection requests
+                and make every meal count.
               </p>
+
+              <Link
+                to="/create-surplus"
+                className="provider-primary-btn"
+              >
+                + Post Surplus Food
+              </Link>
             </div>
 
-            <div className="ai-prediction-icon">🤖</div>
-          </div>
+            <div className="provider-welcome-art">
+              <span>🍱</span>
+              <div>
+                <strong>Rescue food.</strong>
+                <p>Reduce waste. Create impact.</p>
+              </div>
+            </div>
+          </section>
 
-          <form
-            className="ai-prediction-form"
-            onSubmit={handlePrediction}
+          {error && (
+            <div className="dashboard-error">
+              {error}
+            </div>
+          )}
+
+          {/* STATISTICS */}
+          <section className="provider-stats-grid">
+
+            <article className="provider-stat-card">
+              <div className="provider-stat-icon">▤</div>
+              <span>Total Listings</span>
+              <h2>{listings.length}</h2>
+              <p>All published listings</p>
+            </article>
+
+            <article className="provider-stat-card">
+              <div className="provider-stat-icon green">✓</div>
+              <span>Available</span>
+              <h2>{availableCount}</h2>
+              <p>Ready for collection</p>
+            </article>
+
+            <article className="provider-stat-card">
+              <div className="provider-stat-icon orange">◷</div>
+              <span>Pending Requests</span>
+              <h2>{pendingRequests}</h2>
+              <p>Awaiting your response</p>
+            </article>
+
+            <article className="provider-stat-card">
+              <div className="provider-stat-icon blue">♧</div>
+              <span>Collected</span>
+              <h2>{collectedCount}</h2>
+              <p>Successfully collected</p>
+            </article>
+
+          </section>
+
+          {/* AI PREDICTION */}
+          <section
+            id="ai-prediction"
+            className="dashboard-section ai-prediction-section"
           >
 
-            <div className="ai-form-grid">
-
-              <div className="ai-form-group">
-                <label htmlFor="ai-category">
-                  Food Category
-                </label>
-
-                <select
-                  id="ai-category"
-                  value={predictionInput.category}
-                  onChange={(event) =>
-                    setPredictionInput({
-                      ...predictionInput,
-                      category: event.target.value
-                    })
-                  }
-                >
-                  <option value="Meals">Meals</option>
-                  <option value="Fruits">Fruits</option>
-                  <option value="Vegetables">Vegetables</option>
-                  <option value="Bakery">Bakery</option>
-                  <option value="Other">Other</option>
-                </select>
+            <div className="dashboard-section-heading">
+              <div>
+                <span>INTELLIGENT FOOD MANAGEMENT</span>
+                <h2>AI Surplus Food Prediction</h2>
+                <p>
+                  Predict expected consumption using your
+                  historical food records.
+                </p>
               </div>
 
-              <div className="ai-form-group">
-                <label htmlFor="ai-meal-period">
-                  Meal Period
-                </label>
-
-                <select
-                  id="ai-meal-period"
-                  value={predictionInput.meal_period}
-                  onChange={(event) =>
-                    setPredictionInput({
-                      ...predictionInput,
-                      meal_period: event.target.value
-                    })
-                  }
-                >
-                  <option value="Breakfast">Breakfast</option>
-                  <option value="Lunch">Lunch</option>
-                  <option value="Snacks">Snacks</option>
-                  <option value="Dinner">Dinner</option>
-                </select>
-              </div>
-
-              <div className="ai-form-group">
-                <label htmlFor="ai-quantity">
-                  Prepared Quantity
-                </label>
-
-                <input
-                  id="ai-quantity"
-                  type="number"
-                  min="0.01"
-                  step="any"
-                  required
-                  value={predictionInput.prepared_quantity}
-                  onChange={(event) =>
-                    setPredictionInput({
-                      ...predictionInput,
-                      prepared_quantity: event.target.value
-                    })
-                  }
-                  placeholder="Enter quantity"
-                />
-              </div>
-
-              <div className="ai-form-group">
-                <label htmlFor="ai-unit">
-                  Quantity Unit
-                </label>
-
-                <select
-                  id="ai-unit"
-                  value={predictionInput.unit}
-                  onChange={(event) =>
-                    setPredictionInput({
-                      ...predictionInput,
-                      unit: event.target.value
-                    })
-                  }
-                >
-                  <option value="plates">Plates</option>
-                  <option value="kg">Kilograms (kg)</option>
-                  <option value="items">Items</option>
-                </select>
-              </div>
-
+              <div className="ai-prediction-icon">✦</div>
             </div>
 
-            <button
-              type="submit"
-              className="ai-predict-btn"
-              disabled={predictionLoading}
+            <form
+              className="ai-prediction-form"
+              onSubmit={handlePrediction}
             >
-              {predictionLoading
-                ? "Generating Prediction..."
-                : "🤖 Predict Food Surplus"}
-            </button>
 
-          </form>
+              <div className="ai-form-grid">
 
-          {predictionError && (
-            <div className="dashboard-error">
-              {predictionError}
-            </div>
-          )}
+                <div className="ai-form-group">
+                  <label htmlFor="ai-category">
+                    Food Category
+                  </label>
 
-          {prediction && (
-            <div className="ai-prediction-results">
-
-              <h3>Prediction Results</h3>
-
-              <p>
-                Estimated results for{" "}
-                <strong>{predictionInput.category}</strong> during{" "}
-                <strong>{predictionInput.meal_period}</strong>.
-              </p>
-
-              <div className="ai-result-grid">
-
-                <div className="ai-result-card">
-                  <span>Prepared Quantity</span>
-                  <h2>
-                    {prediction.prepared_quantity}{" "}
-                    {prediction.unit || predictionInput.unit}
-                  </h2>
+                  <select
+                    id="ai-category"
+                    value={predictionInput.category}
+                    onChange={event =>
+                      setPredictionInput({
+                        ...predictionInput,
+                        category: event.target.value
+                      })
+                    }
+                  >
+                    <option value="Meals">Meals</option>
+                    <option value="Fruits">Fruits</option>
+                    <option value="Vegetables">Vegetables</option>
+                    <option value="Bakery">Bakery</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
 
-                <div className="ai-result-card">
-                  <span>Predicted Consumption</span>
-                  <h2>
-                    {prediction.predicted_consumption}{" "}
-                    {prediction.unit || predictionInput.unit}
-                  </h2>
+                <div className="ai-form-group">
+                  <label htmlFor="ai-meal-period">
+                    Meal Period
+                  </label>
+
+                  <select
+                    id="ai-meal-period"
+                    value={predictionInput.meal_period}
+                    onChange={event =>
+                      setPredictionInput({
+                        ...predictionInput,
+                        meal_period: event.target.value
+                      })
+                    }
+                  >
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Dinner">Dinner</option>
+                  </select>
                 </div>
 
-                <div className="ai-result-card ai-surplus-result">
-                  <span>Predicted Surplus</span>
-                  <h2>
-                    {prediction.predicted_surplus}{" "}
-                    {prediction.unit || predictionInput.unit}
-                  </h2>
+                <div className="ai-form-group">
+                  <label htmlFor="ai-quantity">
+                    Prepared Quantity
+                  </label>
+
+                  <input
+                    id="ai-quantity"
+                    type="number"
+                    min="0.01"
+                    step="any"
+                    required
+                    value={predictionInput.prepared_quantity}
+                    onChange={event =>
+                      setPredictionInput({
+                        ...predictionInput,
+                        prepared_quantity: event.target.value
+                      })
+                    }
+                    placeholder="Enter quantity"
+                  />
+                </div>
+
+                <div className="ai-form-group">
+                  <label htmlFor="ai-unit">
+                    Quantity Unit
+                  </label>
+
+                  <select
+                    id="ai-unit"
+                    value={predictionInput.unit}
+                    onChange={event =>
+                      setPredictionInput({
+                        ...predictionInput,
+                        unit: event.target.value
+                      })
+                    }
+                  >
+                    <option value="plates">Plates</option>
+                    <option value="kg">Kilograms (kg)</option>
+                    <option value="items">Items</option>
+                  </select>
                 </div>
 
               </div>
 
-              {/* PREDICTION SOURCE */}
-              {prediction.prediction_source === "provider_historical_records" ? (
-                <div className="ai-disclaimer">
-                  <strong>Historical Data Prediction</strong>
-                  <p>
-                    This estimate uses your saved food consumption
-                    records to train the prediction model.
-                  </p>
-                  <p>
-                    Historical records used:{" "}
-                    <strong>{prediction.historical_records_used}</strong>
-                  </p>
-                  Actual food consumption may differ from the prediction.
+              <button
+                type="submit"
+                className="ai-predict-btn"
+                disabled={predictionLoading}
+              >
+                {predictionLoading
+                  ? "Generating Prediction..."
+                  : "✦ Generate AI Prediction"}
+              </button>
+
+            </form>
+
+            {predictionError && (
+              <div className="dashboard-error">
+                {predictionError}
+              </div>
+            )}
+
+            {prediction && (
+              <div className="ai-prediction-results">
+
+                <h3>Prediction Results</h3>
+
+                <p>
+                  Estimate for{" "}
+                  <strong>{predictionInput.category}</strong>
+                  {" "}during{" "}
+                  <strong>{predictionInput.meal_period}</strong>.
+                </p>
+
+                <div className="ai-result-grid">
+
+                  <div className="ai-result-card">
+                    <span>Prepared Quantity</span>
+                    <h2>
+                      {prediction.prepared_quantity}{" "}
+                      {prediction.unit || predictionInput.unit}
+                    </h2>
+                  </div>
+
+                  <div className="ai-result-card">
+                    <span>Predicted Consumption</span>
+                    <h2>
+                      {prediction.predicted_consumption}{" "}
+                      {prediction.unit || predictionInput.unit}
+                    </h2>
+                  </div>
+
+                  <div className="ai-result-card ai-surplus-result">
+                    <span>Predicted Surplus</span>
+                    <h2>
+                      {prediction.predicted_surplus}{" "}
+                      {prediction.unit || predictionInput.unit}
+                    </h2>
+                  </div>
+
                 </div>
-              ) : (
-                <div className="ai-disclaimer">
-                  <strong>Demonstration Prediction</strong>
-                  <p>
-                    This estimate is based on synthetic demonstration
-                    training data because there are not enough valid
-                    historical records.
-                  </p>
-                  Actual food consumption may differ from the prediction.
-                </div>
-              )}
 
-            </div>
-          )}
+                {prediction.prediction_source ===
+                  "provider_historical_records" ? (
+                  <div className="ai-disclaimer">
+                    <strong>Historical Data Prediction</strong>
+                    <p>
+                      This estimate uses your saved food
+                      consumption records.
+                    </p>
+                    <p>
+                      Historical records used:{" "}
+                      <strong>
+                        {prediction.historical_records_used}
+                      </strong>
+                    </p>
+                    Actual consumption may differ from the estimate.
+                  </div>
+                ) : (
+                  <div className="ai-disclaimer">
+                    <strong>Demonstration Prediction</strong>
+                    <p>
+                      Synthetic demonstration data was used
+                      because there are not enough valid
+                      historical records.
+                    </p>
+                    Actual consumption may differ from the estimate.
+                  </div>
+                )}
 
-        </section>
+              </div>
+            )}
 
-        {/* LISTING SUMMARY */}
-        <section className="provider-stats-grid">
+          </section>
 
-          <div className="provider-stat-card">
-            <span>Total Listings</span>
-            <h2>{listings.length}</h2>
-          </div>
-
-          <div className="provider-stat-card">
-            <span>Available</span>
-            <h2>{availableCount}</h2>
-          </div>
-
-          <div className="provider-stat-card">
-            <span>Partially Collected</span>
-            <h2>{partialCount}</h2>
-          </div>
-
-          <div className="provider-stat-card">
-            <span>Collected</span>
-            <h2>{collectedCount}</h2>
-          </div>
-
-          <div className="provider-stat-card">
-            <span>Expired</span>
-            <h2>{expiredCount}</h2>
-          </div>
-
-        </section>
-
-        {/* MY FOOD LISTINGS */}
-        <section className="dashboard-section">
-
-          <div className="dashboard-section-heading">
+          {/* LISTING SUMMARY */}
+          <section className="provider-status-summary">
             <div>
-              <span>YOUR FOOD INVENTORY</span>
-              <h2>My Surplus Food Listings</h2>
-              <p>
-                View every surplus food listing you have published.
-              </p>
+              <span>Partially Collected</span>
+              <strong>{partialCount}</strong>
             </div>
 
-            <Link
-              to="/create-surplus"
-              className="create-surplus-btn"
-            >
-              + Add Surplus Food
-            </Link>
-          </div>
+            <div>
+              <span>Expired Listings</span>
+              <strong>{expiredCount}</strong>
+            </div>
 
-          {listings.length === 0 ? (
+            <div>
+              <span>Completed Collections</span>
+              <strong>{collectedCount}</strong>
+            </div>
+          </section>
 
-            <div className="empty-food">
-              <div>🥗</div>
-              <h3>No food listings yet</h3>
-              <p>
-                Publish your first surplus food listing to get started.
-              </p>
+          {/* FOOD LISTINGS */}
+          <section
+            id="listings"
+            className="dashboard-section provider-content-section"
+          >
+
+            <div className="dashboard-section-heading">
+              <div>
+                <span>YOUR FOOD INVENTORY</span>
+                <h2>My Surplus Food Listings</h2>
+                <p>
+                  Manage and monitor your published surplus food.
+                </p>
+              </div>
 
               <Link
                 to="/create-surplus"
                 className="create-surplus-btn"
               >
-                Publish Food
+                + Add Surplus Food
               </Link>
             </div>
 
-          ) : (
+            {listings.length === 0 ? (
+              <div className="empty-food">
+                <div>🥗</div>
+                <h3>No food listings yet</h3>
+                <p>
+                  Publish your first surplus food listing
+                  to get started.
+                </p>
 
-            <div className="provider-listings-grid">
-
-              {listings.map((item) => (
-
-                <article
-                  className="provider-listing-card"
-                  key={item._id}
+                <Link
+                  to="/create-surplus"
+                  className="create-surplus-btn"
                 >
+                  Publish Food
+                </Link>
+              </div>
+            ) : (
+              <div className="provider-listings-grid">
 
-                  <div className="provider-listing-header">
-                    <div>
-                      <span className="collection-label">
-                        {item.category}
-                      </span>
+                {listings.map(item => {
+                  const isExpired =
+                    new Date(item.availableUntil) <= new Date() &&
+                    item.status !== "Collected";
 
-                      <h3>{item.foodName}</h3>
-                    </div>
+                  const displayStatus = isExpired
+                    ? "Expired"
+                    : item.status;
 
-                    <span
-                      className={`collection-status ${getListingStatusClass(
-                        item.status
-                      )}`}
+                  return (
+                    <article
+                      className="provider-listing-card"
+                      key={item._id}
                     >
-                      {new Date(item.availableUntil) <= new Date() &&
-                      item.status !== "Collected"
-                        ? "Expired"
-                        : item.status}
-                    </span>
-                  </div>
 
-                  <div className="provider-listing-details">
+                      <div className="provider-listing-header">
+                        <div>
+                          <span className="collection-label">
+                            {item.category}
+                          </span>
+                          <h3>{item.foodName}</h3>
+                        </div>
 
-                    <div>
-                      <span>Remaining Quantity</span>
-                      <strong>
-                        {item.quantityAvailable} {item.unit}
-                      </strong>
-                    </div>
+                        <span
+                          className={`collection-status ${
+                            getListingStatusClass(displayStatus)
+                          }`}
+                        >
+                          {displayStatus}
+                        </span>
+                      </div>
 
-                    <div>
-                      <span>Price</span>
-                      <strong>
-                        {Number(item.price) === 0
-                          ? "Free"
-                          : `₹${item.price}`}
-                      </strong>
-                    </div>
+                      <div className="provider-listing-details">
 
-                    <div>
-                      <span>Pickup Address</span>
-                      <strong>{item.pickupAddress}</strong>
-                    </div>
+                        <div>
+                          <span>Remaining Quantity</span>
+                          <strong>
+                            {item.quantityAvailable} {item.unit}
+                          </strong>
+                        </div>
 
-                    <div>
-                      <span>Available Until</span>
-                      <strong>
-                        {new Date(
-                          item.availableUntil
-                        ).toLocaleString("en-IN")}
-                      </strong>
-                    </div>
+                        <div>
+                          <span>Price</span>
+                          <strong>
+                            {Number(item.price) === 0
+                              ? "Free"
+                              : `₹${Number(item.price).toLocaleString("en-IN")}`}
+                          </strong>
+                        </div>
 
-                    <div>
-                      <span>Published On</span>
-                      <strong>
-                        {item.createdAt
-                          ? new Date(
-                              item.createdAt
-                            ).toLocaleDateString("en-IN")
-                          : "Not available"}
-                      </strong>
-                    </div>
+                        <div>
+                          <span>Pickup Address</span>
+                          <strong>
+                            {item.pickupAddress}
+                          </strong>
+                        </div>
 
-                  </div>
+                        <div>
+                          <span>Available Until</span>
+                          <strong>
+                            {new Date(
+                              item.availableUntil
+                            ).toLocaleString("en-IN")}
+                          </strong>
+                        </div>
 
-                  {item.description && (
-                    <p className="provider-listing-description">
-                      {item.description}
-                    </p>
-                  )}
+                        <div>
+                          <span>Published On</span>
+                          <strong>
+                            {item.createdAt
+                              ? new Date(
+                                  item.createdAt
+                                ).toLocaleDateString("en-IN")
+                              : "Not available"}
+                          </strong>
+                        </div>
 
-                </article>
+                      </div>
 
-              ))}
+                      {item.description && (
+                        <p className="provider-listing-description">
+                          {item.description}
+                        </p>
+                      )}
 
+                    </article>
+                  );
+                })}
+
+              </div>
+            )}
+
+          </section>
+
+          {/* COLLECTION REQUESTS */}
+          <section
+            id="requests"
+            className="dashboard-section provider-content-section"
+          >
+
+            <div className="dashboard-section-heading">
+              <div>
+                <span>CUSTOMER ACTIVITY</span>
+                <h2>Collection Requests</h2>
+                <p>
+                  Review and manage requests for your surplus food.
+                </p>
+              </div>
+
+              <div className="food-count">
+                {collections.length} Requests
+              </div>
             </div>
-          )}
 
-        </section>
+            {collections.length === 0 ? (
+              <div className="empty-food">
+                <div>📦</div>
+                <h3>No collection requests yet</h3>
+                <p>
+                  Customer requests for your food listings
+                  will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="collections-list">
 
-        {/* CUSTOMER COLLECTION REQUESTS */}
-        <section className="dashboard-section">
+                {collections.map(item => (
+                  <article
+                    className="collection-card"
+                    key={item._id}
+                  >
 
-          <div className="dashboard-section-heading">
-            <div>
-              <span>CUSTOMER ACTIVITY</span>
-              <h2>Collection Requests</h2>
-              <p>
-                Review and manage requests for your surplus food.
-              </p>
-            </div>
+                    <div className="collection-card-header">
+                      <div>
+                        <span className="collection-label">
+                          CUSTOMER REQUEST
+                        </span>
 
-            <div className="food-count">
-              {collections.length} Requests
-            </div>
-          </div>
+                        <h3>
+                          {item.surplusListing?.foodName ||
+                            "Food Listing"}
+                        </h3>
+                      </div>
 
-          {collections.length === 0 ? (
-
-            <div className="empty-food">
-              <div>📦</div>
-              <h3>No collection requests yet</h3>
-              <p>
-                Customer requests for your food listings will appear here.
-              </p>
-            </div>
-
-          ) : (
-
-            <div className="collections-list">
-
-              {collections.map((item) => (
-
-                <article
-                  className="collection-card"
-                  key={item._id}
-                >
-
-                  <div className="collection-card-header">
-                    <div>
-                      <span className="collection-label">
-                        CUSTOMER REQUEST
+                      <span
+                        className={`collection-status ${
+                          getCollectionStatusClass(item.status)
+                        }`}
+                      >
+                        {item.status}
                       </span>
-
-                      <h3>
-                        {item.surplusListing?.foodName ||
-                          "Food Listing"}
-                      </h3>
                     </div>
 
-                    <span
-                      className={`collection-status ${getCollectionStatusClass(
-                        item.status
-                      )}`}
-                    >
-                      {item.status}
-                    </span>
-                  </div>
+                    <div className="collection-info-grid">
 
-                  <div className="collection-info-grid">
+                      <div>
+                        <span>Quantity Requested</span>
+                        <strong>
+                          {item.quantityCollected}{" "}
+                          {item.surplusListing?.unit || ""}
+                        </strong>
+                      </div>
 
-                    <div>
-                      <span>Quantity Requested</span>
-                      <strong>
-                        {item.quantityCollected}{" "}
-                        {item.surplusListing?.unit || ""}
-                      </strong>
+                      <div>
+                        <span>Pickup Location</span>
+                        <strong>
+                          {item.surplusListing?.pickupAddress ||
+                            "Not available"}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>Request Date</span>
+                        <strong>
+                          {item.createdAt
+                            ? new Date(
+                                item.createdAt
+                              ).toLocaleDateString("en-IN")
+                            : "Not available"}
+                        </strong>
+                      </div>
+
                     </div>
 
-                    <div>
-                      <span>Pickup Location</span>
-                      <strong>
-                        {item.surplusListing?.pickupAddress ||
-                          "Not available"}
-                      </strong>
-                    </div>
+                    {item.notes && (
+                      <p className="collection-notes">
+                        Customer Notes: {item.notes}
+                      </p>
+                    )}
 
-                    <div>
-                      <span>Request Date</span>
-                      <strong>
-                        {item.createdAt
-                          ? new Date(
-                              item.createdAt
-                            ).toLocaleDateString("en-IN")
-                          : "Not available"}
-                      </strong>
-                    </div>
+                    <div className="provider-request-actions">
 
-                  </div>
+                      {item.status === "Requested" && (
+                        <>
+                          <button
+                            className="approve-btn"
+                            disabled={actionLoading === item._id}
+                            onClick={() =>
+                              updateRequest(item._id, "approve")
+                            }
+                          >
+                            {actionLoading === item._id
+                              ? "Please wait..."
+                              : "Approve Request"}
+                          </button>
 
-                  {item.notes && (
-                    <p className="collection-notes">
-                      Customer Notes: {item.notes}
-                    </p>
-                  )}
+                          <button
+                            className="reject-btn"
+                            disabled={actionLoading === item._id}
+                            onClick={() =>
+                              updateRequest(item._id, "reject")
+                            }
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
 
-                  <div className="provider-request-actions">
-
-                    {item.status === "Requested" && (
-                      <>
+                      {item.status === "Approved" && (
                         <button
                           className="approve-btn"
                           disabled={actionLoading === item._id}
                           onClick={() =>
-                            updateRequest(item._id, "approve")
+                            updateRequest(item._id, "collected")
                           }
                         >
                           {actionLoading === item._id
                             ? "Please wait..."
-                            : "Approve Request"}
+                            : "Mark as Collected"}
                         </button>
+                      )}
 
-                        <button
-                          className="reject-btn"
-                          disabled={actionLoading === item._id}
-                          onClick={() =>
-                            updateRequest(item._id, "reject")
-                          }
-                        >
-                          Reject
-                        </button>
-                      </>
-                    )}
+                      {item.status === "Collected" && (
+                        <span className="completed-label">
+                          ✓ Collection Completed
+                        </span>
+                      )}
 
-                    {item.status === "Approved" && (
-                      <button
-                        className="approve-btn"
-                        disabled={actionLoading === item._id}
-                        onClick={() =>
-                          updateRequest(item._id, "collected")
-                        }
-                      >
-                        {actionLoading === item._id
-                          ? "Please wait..."
-                          : "Mark as Collected"}
-                      </button>
-                    )}
+                      {item.status === "Cancelled" && (
+                        <span className="cancelled-label">
+                          Request Cancelled
+                        </span>
+                      )}
 
-                    {item.status === "Collected" && (
-                      <span className="completed-label">
-                        ✓ Collection Completed
-                      </span>
-                    )}
+                    </div>
 
-                    {item.status === "Cancelled" && (
-                      <span className="cancelled-label">
-                        Request Cancelled
-                      </span>
-                    )}
+                  </article>
+                ))}
 
-                  </div>
+              </div>
+            )}
 
-                </article>
+          </section>
 
-              ))}
+          {/* FOOTER */}
+          <footer className="provider-dashboard-footer">
+            <span>FOODRESQ</span>
+            <p>Rescue food. Reduce waste. Make an impact.</p>
+          </footer>
 
-            </div>
-          )}
-
-        </section>
-
+        </div>
       </main>
     </div>
   );

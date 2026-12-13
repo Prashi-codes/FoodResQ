@@ -583,3 +583,16 @@
     grid-template-columns: 1fr;
   }
 }
+.records-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #f6f8f7;
+}
+
+.records-container {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 32px;
+  box-sizing: border-box;
+}

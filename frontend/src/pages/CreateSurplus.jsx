@@ -1,17 +1,15 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API_BASE_URL from "../services/api";
 import "./Dashboard.css";
 import "./CreateSurplus.css";
 
-// GET CURRENT LOCAL DATE AND TIME
 function getLocalDateTimeMin() {
   const now = new Date();
-
   const localTime = new Date(
     now.getTime() - now.getTimezoneOffset() * 60000
   );
-
   return localTime.toISOString().slice(0, 16);
 }
 
@@ -35,7 +33,6 @@ function CreateSurplus() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // FETCH PROVIDER PROFILE AND PREFILL PICKUP ADDRESS
   useEffect(() => {
     async function loadProviderAddress() {
       const token = localStorage.getItem("foodresq_token");
@@ -64,7 +61,6 @@ function CreateSurplus() {
         }
 
         const data = await response.json();
-
         const businessAddress = data.user?.businessAddress || "";
 
         if (businessAddress.trim()) {
@@ -85,7 +81,6 @@ function CreateSurplus() {
     loadProviderAddress();
   }, [navigate]);
 
-  // HANDLE FORM INPUTS
   function handleChange(e) {
     const { name, value } = e.target;
 
@@ -95,7 +90,6 @@ function CreateSurplus() {
     }));
   }
 
-  // SUBMIT SURPLUS FOOD
   async function handleSubmit(e) {
     e.preventDefault();
 
@@ -188,14 +182,13 @@ function CreateSurplus() {
     }
   }
 
-  // LOGOUT
   function handleLogout() {
     localStorage.removeItem("foodresq_token");
     navigate("/login");
   }
 
   return (
-    <div className="dashboard-page">
+    <div className="dashboard-page create-surplus-page">
       <header className="dashboard-navbar">
         <Link to="/" className="brand">
           <span className="brand-icon">F</span>
@@ -203,17 +196,11 @@ function CreateSurplus() {
         </Link>
 
         <div className="dashboard-nav-right">
-          <Link
-            to="/provider-dashboard"
-            className="surplus-back-link"
-          >
-            Provider Dashboard
+          <Link to="/provider-dashboard" className="surplus-back-link">
+            Dashboard
           </Link>
 
-          <Link
-            to="/provider-profile"
-            className="surplus-back-link"
-          >
+          <Link to="/provider-profile" className="surplus-back-link">
             My Profile
           </Link>
 
@@ -224,37 +211,72 @@ function CreateSurplus() {
       </header>
 
       <main className="create-surplus-main">
-        <div className="create-surplus-heading">
-          <span className="dashboard-eyebrow">FOOD PROVIDER</span>
 
-          <h1>Publish Surplus Food</h1>
+        {/* PAGE INTRODUCTION */}
+        <section className="create-surplus-hero">
+          <div className="create-surplus-hero-content">
+            <span className="create-surplus-eyebrow">
+              PROVIDER PORTAL / FOOD LISTING
+            </span>
 
-          <p>
-            Share your available surplus food and help prevent food waste.
-          </p>
+            <h1>Share food. <span>Reduce waste.</span></h1>
+
+            <p>
+              Make your surplus food available to people who need it.
+              Every listing is an opportunity to make a difference.
+            </p>
+
+            <div className="create-surplus-hero-tags">
+              <span>♻ Reduce food waste</span>
+              <span>♥ Support communities</span>
+            </div>
+          </div>
+
+          <div className="create-surplus-hero-icon">
+            <span>🥗</span>
+            <small>Give food a second chance</small>
+          </div>
+        </section>
+
+        {/* FORM INTRO */}
+        <div className="surplus-page-heading">
+          <div>
+            <span className="surplus-step-label">NEW LISTING</span>
+            <h2>Publish Surplus Food</h2>
+            <p>Fill in the details below to create your food listing.</p>
+          </div>
+
+          <span className="surplus-required-note">* Required fields</span>
         </div>
 
         <form className="surplus-form" onSubmit={handleSubmit}>
+
           {/* FOOD INFORMATION */}
-          <div className="surplus-form-section">
-            <h2>Food Information</h2>
+          <section className="surplus-form-section">
+            <div className="surplus-section-heading">
+              <div className="surplus-section-icon">🍱</div>
+              <div>
+                <h2>Food Information</h2>
+                <p>Tell us about the food you want to share.</p>
+              </div>
+            </div>
 
-            <label htmlFor="foodName">Food Name *</label>
-
-            <input
-              id="foodName"
-              name="foodName"
-              type="text"
-              placeholder="e.g. Vegetable Meals"
-              value={formData.foodName}
-              onChange={handleChange}
-              required
-            />
+            <div className="surplus-field">
+              <label htmlFor="foodName">Food Name *</label>
+              <input
+                id="foodName"
+                name="foodName"
+                type="text"
+                placeholder="e.g. Fresh Vegetable Meals"
+                value={formData.foodName}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
             <div className="surplus-form-grid">
-              <div>
+              <div className="surplus-field">
                 <label htmlFor="category">Food Category *</label>
-
                 <select
                   id="category"
                   name="category"
@@ -270,9 +292,8 @@ function CreateSurplus() {
                 </select>
               </div>
 
-              <div>
+              <div className="surplus-field">
                 <label htmlFor="unit">Quantity Unit *</label>
-
                 <select
                   id="unit"
                   name="unit"
@@ -288,11 +309,10 @@ function CreateSurplus() {
             </div>
 
             <div className="surplus-form-grid">
-              <div>
+              <div className="surplus-field">
                 <label htmlFor="quantityAvailable">
                   Available Quantity *
                 </label>
-
                 <input
                   id="quantityAvailable"
                   name="quantityAvailable"
@@ -306,9 +326,8 @@ function CreateSurplus() {
                 />
               </div>
 
-              <div>
+              <div className="surplus-field">
                 <label htmlFor="price">Price (₹)</label>
-
                 <input
                   id="price"
                   name="price"
@@ -320,40 +339,47 @@ function CreateSurplus() {
                   onChange={handleChange}
                   required
                 />
+                <small>Enter 0 if you are offering the food for free.</small>
               </div>
             </div>
-          </div>
+          </section>
 
           {/* PICKUP DETAILS */}
-          <div className="surplus-form-section">
-            <h2>Pickup Details</h2>
+          <section className="surplus-form-section">
+            <div className="surplus-section-heading">
+              <div className="surplus-section-icon">📍</div>
+              <div>
+                <h2>Pickup Details</h2>
+                <p>Help customers and organizations locate the food.</p>
+              </div>
+            </div>
 
-            <label htmlFor="pickupAddress">Pickup Address *</label>
+            <div className="surplus-field">
+              <label htmlFor="pickupAddress">Pickup Address *</label>
+              <textarea
+                id="pickupAddress"
+                name="pickupAddress"
+                rows="3"
+                placeholder={
+                  profileLoading
+                    ? "Loading registered business address..."
+                    : "Enter the complete food pickup address"
+                }
+                value={formData.pickupAddress}
+                onChange={handleChange}
+                required
+              />
 
-            <textarea
-              id="pickupAddress"
-              name="pickupAddress"
-              rows="3"
-              placeholder={
-                profileLoading
-                  ? "Loading registered business address..."
-                  : "Enter the complete food pickup address"
-              }
-              value={formData.pickupAddress}
-              onChange={handleChange}
-              required
-            />
-
-            <small className="pickup-address-hint">
-              {profileLoading
-                ? "Fetching your registered business address..."
-                : "Your registered business address is pre-filled. You can edit it if the pickup location is different."}
-            </small>
+              <small className="pickup-address-hint">
+                {profileLoading
+                  ? "Fetching your registered business address..."
+                  : "Your registered business address is pre-filled. You can edit it if the pickup location is different."}
+              </small>
+            </div>
 
             <div className="surplus-form-grid">
-              <div>
+              <div className="surplus-field">
                 <label htmlFor="preparedAt">Prepared At</label>
-
                 <input
                   id="preparedAt"
                   name="preparedAt"
@@ -362,13 +388,13 @@ function CreateSurplus() {
                   value={formData.preparedAt}
                   onChange={handleChange}
                 />
+                <small>When was this food prepared?</small>
               </div>
 
-              <div>
+              <div className="surplus-field">
                 <label htmlFor="availableUntil">
                   Available Until *
                 </label>
-
                 <input
                   id="availableUntil"
                   name="availableUntil"
@@ -378,46 +404,74 @@ function CreateSurplus() {
                   onChange={handleChange}
                   required
                 />
+                <small>Set the last time for food availability.</small>
               </div>
             </div>
-          </div>
+          </section>
 
           {/* ADDITIONAL INFORMATION */}
-          <div className="surplus-form-section">
-            <h2>Additional Information</h2>
+          <section className="surplus-form-section surplus-last-section">
+            <div className="surplus-section-heading">
+              <div className="surplus-section-icon">📝</div>
+              <div>
+                <h2>Additional Information</h2>
+                <p>Share anything else people should know.</p>
+              </div>
+            </div>
 
-            <label htmlFor="description">Description</label>
+            <div className="surplus-field">
+              <label htmlFor="description">Food Description</label>
+              <textarea
+                id="description"
+                name="description"
+                rows="4"
+                placeholder="Mention freshness, packaging, food condition or any special instructions..."
+                value={formData.description}
+                onChange={handleChange}
+              />
+            </div>
+          </section>
 
-            <textarea
-              id="description"
-              name="description"
-              rows="3"
-              placeholder="Add details about freshness, packaging or food condition..."
-              value={formData.description}
-              onChange={handleChange}
-            />
-          </div>
-
+          {/* ALERTS */}
           {error && (
-            <div className="surplus-form-error">
-              {error}
+            <div className="surplus-form-error" role="alert">
+              <strong>Unable to publish listing</strong>
+              <span>{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="surplus-form-success">
-              {success}
+            <div className="surplus-form-success" role="status">
+              <strong>Listing published successfully!</strong>
+              <span>{success}</span>
             </div>
           )}
 
-          <button
-            type="submit"
-            className="surplus-submit-btn"
-            disabled={loading || profileLoading}
-          >
-            {loading ? "Publishing..." : "Publish Surplus Food"}
-          </button>
+          {/* SUBMIT */}
+          <div className="surplus-form-footer">
+            <p>
+              By publishing, you confirm that the information provided
+              about the food is accurate.
+            </p>
+
+            <button
+              type="submit"
+              className="surplus-submit-btn"
+              disabled={loading || profileLoading}
+            >
+              {loading ? "Publishing Listing..." : "Publish Surplus Food"}
+              {!loading && <span> →</span>}
+            </button>
+          </div>
         </form>
+
+        <div className="surplus-bottom-note">
+          <span>♻</span>
+          <p>
+            Together, we can turn surplus food into meaningful impact.
+          </p>
+        </div>
+
       </main>
     </div>
   );

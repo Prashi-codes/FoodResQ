@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API_BASE_URL from "../services/api";
+import PickupLocationMap from "../components/PickupLocationMap";
 import "./Dashboard.css";
 import "./CreateSurplus.css";
 
@@ -27,6 +27,8 @@ function CreateSurplus() {
     availableUntil: "",
     description: "",
   });
+
+  const [pickupLocation, setPickupLocation] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [profileLoading, setProfileLoading] = useState(true);
@@ -103,6 +105,11 @@ function CreateSurplus() {
       return;
     }
 
+    if (!pickupLocation) {
+      setError("Please select your pickup location on the map.");
+      return;
+    }
+
     const currentTime = new Date();
     const deadline = new Date(formData.availableUntil);
 
@@ -145,6 +152,10 @@ function CreateSurplus() {
           ...formData,
           quantityAvailable: Number(formData.quantityAvailable),
           price: Number(formData.price),
+          location: {
+            latitude: pickupLocation.latitude,
+            longitude: pickupLocation.longitude,
+          },
           preparedAt: formData.preparedAt
             ? new Date(formData.preparedAt).toISOString()
             : new Date().toISOString(),
@@ -211,7 +222,6 @@ function CreateSurplus() {
       </header>
 
       <main className="create-surplus-main">
-
         {/* PAGE INTRODUCTION */}
         <section className="create-surplus-hero">
           <div className="create-surplus-hero-content">
@@ -219,7 +229,9 @@ function CreateSurplus() {
               PROVIDER PORTAL / FOOD LISTING
             </span>
 
-            <h1>Share food. <span>Reduce waste.</span></h1>
+            <h1>
+              Share food. <span>Reduce waste.</span>
+            </h1>
 
             <p>
               Make your surplus food available to people who need it.
@@ -250,7 +262,6 @@ function CreateSurplus() {
         </div>
 
         <form className="surplus-form" onSubmit={handleSubmit}>
-
           {/* FOOD INFORMATION */}
           <section className="surplus-form-section">
             <div className="surplus-section-heading">
@@ -377,6 +388,21 @@ function CreateSurplus() {
               </small>
             </div>
 
+            {/* PICKUP MAP */}
+            <div className="surplus-field">
+              <label>Choose Pickup Location on Map *</label>
+
+              <PickupLocationMap
+                value={pickupLocation}
+                onChange={setPickupLocation}
+              />
+
+              <small>
+                Select the actual pickup point. The coordinates will be
+                saved with this food listing.
+              </small>
+            </div>
+
             <div className="surplus-form-grid">
               <div className="surplus-field">
                 <label htmlFor="preparedAt">Prepared At</label>
@@ -471,7 +497,6 @@ function CreateSurplus() {
             Together, we can turn surplus food into meaningful impact.
           </p>
         </div>
-
       </main>
     </div>
   );

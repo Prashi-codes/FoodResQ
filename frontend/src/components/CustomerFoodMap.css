@@ -1,0 +1,151 @@
+
+.customer-food-map-section {
+  width: 100%;
+  margin: 30px 0 38px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e3ece5;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(24, 53, 40, 0.04);
+}
+
+.customer-map-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.customer-map-eyebrow {
+  color: #43845a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.customer-map-heading h3 {
+  margin: 7px 0;
+  color: #183528;
+  font-size: 22px;
+}
+
+.customer-map-heading p {
+  margin: 0;
+  color: #758579;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.customer-map-count {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: #edf7ef;
+  color: #36764b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.customer-food-map {
+  width: 100%;
+  height: 420px;
+  border-radius: 12px;
+  border: 1px solid #e1e9e2;
+  z-index: 1;
+}
+
+.customer-map-popup {
+  min-width: 190px;
+  padding: 3px;
+  color: #183528;
+}
+
+.customer-popup-category {
+  display: inline-block;
+  padding: 4px 8px;
+  background: #edf7ef;
+  color: #36764b;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.customer-map-popup h3 {
+  margin: 9px 0;
+  font-size: 16px;
+}
+
+.customer-map-popup p {
+  margin: 6px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #617268;
+}
+
+.customer-map-popup p strong {
+  color: #284c36;
+}
+
+.customer-popup-request {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border: none;
+  border-radius: 7px;
+  background: #287b49;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.customer-popup-request:hover {
+  background: #1e6038;
+}
+
+.customer-map-empty {
+  padding: 45px 20px;
+  text-align: center;
+  background: #f7faf7;
+  border: 1px dashed #d7e5d9;
+  border-radius: 12px;
+}
+
+.customer-map-empty h4 {
+  margin: 0 0 8px;
+  color: #315c3e;
+}
+
+.customer-map-empty p {
+  max-width: 450px;
+  margin: auto;
+  color: #758579;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.customer-map-note {
+  margin-top: 12px;
+  color: #849187;
+  font-size: 11px;
+}
+
+@media (max-width: 650px) {
+  .customer-food-map-section {
+    padding: 15px;
+  }
+
+  .customer-map-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .customer-map-heading h3 {
+    font-size: 19px;
+  }
+
+  .customer-food-map {
+    height: 320px;
+  }
+}

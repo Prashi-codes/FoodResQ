@@ -5,14 +5,18 @@ const jwt = require("jsonwebtoken");
 
 // GENERATE JWT TOKEN
 const generateToken = (user) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is missing from environment variables.");
+  }
+
   return jwt.sign(
     {
       id: user._id,
-      role: user.role
+      role: user.role,
     },
     process.env.JWT_SECRET,
     {
-      expiresIn: process.env.JWT_EXPIRES_IN || "7d"
+      expiresIn: process.env.JWT_EXPIRES_IN || "7d",
     }
   );
 };
@@ -30,20 +34,20 @@ const registerUser = async (req, res) => {
       businessName,
       businessType,
       businessAddress,
-      businessPhone
+      businessPhone,
     } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
-        message: "Name, email and password are required"
+        message: "Name, email and password are required",
       });
     }
 
     if (password.length < 8) {
       return res.status(400).json({
         success: false,
-        message: "Password must contain at least 8 characters"
+        message: "Password must contain at least 8 characters",
       });
     }
 
@@ -53,7 +57,7 @@ const registerUser = async (req, res) => {
       "customer",
       "provider",
       "ngo",
-      "volunteer"
+      "volunteer",
     ];
 
     const selectedRole = role || "customer";
@@ -61,7 +65,7 @@ const registerUser = async (req, res) => {
     if (!allowedRoles.includes(selectedRole)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid account role"
+        message: "Invalid account role",
       });
     }
 
@@ -75,7 +79,7 @@ const registerUser = async (req, res) => {
       ) {
         return res.status(400).json({
           success: false,
-          message: "Please provide all required business details"
+          message: "Please provide all required business details",
         });
       }
 
@@ -85,26 +89,26 @@ const registerUser = async (req, res) => {
         "Bakery",
         "Canteen",
         "Catering Service",
-        "Other"
+        "Other",
       ];
 
       if (!allowedBusinessTypes.includes(businessType)) {
         return res.status(400).json({
           success: false,
-          message: "Invalid business type"
+          message: "Invalid business type",
         });
       }
     }
 
     // CHECK EXISTING USER
     const existingUser = await User.findOne({
-      email: normalizedEmail
+      email: normalizedEmail,
     });
 
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "An account with this email already exists"
+        message: "An account with this email already exists",
       });
     }
 
@@ -130,7 +134,7 @@ const registerUser = async (req, res) => {
         selectedRole === "provider" ? businessAddress.trim() : "",
 
       businessPhone:
-        selectedRole === "provider" ? businessPhone.trim() : ""
+        selectedRole === "provider" ? businessPhone.trim() : "",
     });
 
     const token = generateToken(user);
@@ -147,8 +151,8 @@ const registerUser = async (req, res) => {
         businessName: user.businessName,
         businessType: user.businessType,
         businessAddress: user.businessAddress,
-        businessPhone: user.businessPhone
-      }
+        businessPhone: user.businessPhone,
+      },
     });
 
   } catch (error) {
@@ -156,7 +160,7 @@ const registerUser = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Registration failed"
+      message: "Registration failed",
     });
   }
 };
@@ -169,20 +173,20 @@ const loginUser = async (req, res) => {
     if (!email || !password) {
       return res.status(400).json({
         success: false,
-        message: "Email and password are required"
+        message: "Email and password are required",
       });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
 
     const user = await User.findOne({
-      email: normalizedEmail
+      email: normalizedEmail,
     }).select("+password");
 
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password"
+        message: "Invalid email or password",
       });
     }
 
@@ -194,14 +198,14 @@ const loginUser = async (req, res) => {
     if (!isPasswordCorrect) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password"
+        message: "Invalid email or password",
       });
     }
 
     if (!user.isActive) {
       return res.status(403).json({
         success: false,
-        message: "This account is inactive"
+        message: "This account is inactive",
       });
     }
 
@@ -219,8 +223,8 @@ const loginUser = async (req, res) => {
         businessName: user.businessName,
         businessType: user.businessType,
         businessAddress: user.businessAddress,
-        businessPhone: user.businessPhone
-      }
+        businessPhone: user.businessPhone,
+      },
     });
 
   } catch (error) {
@@ -228,12 +232,12 @@ const loginUser = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Login failed"
+      message: "Login failed",
     });
   }
 };
 
 module.exports = {
   registerUser,
-  loginUser
+  loginUser,
 };

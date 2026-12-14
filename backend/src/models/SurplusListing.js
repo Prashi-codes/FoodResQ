@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const surplusListingSchema = new mongoose.Schema(
@@ -49,8 +50,6 @@ const surplusListingSchema = new mongoose.Schema(
       required: true,
     },
 
-    // Geographic coordinates selected by the provider.
-    // Optional so existing listings remain compatible.
     location: {
       latitude: {
         type: Number,
@@ -76,7 +75,12 @@ const surplusListingSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["Available", "Partially Collected", "Collected", "Expired"],
+      enum: [
+        "Available",
+        "Partially Collected",
+        "Collected",
+        "Expired",
+      ],
       default: "Available",
     },
 
@@ -84,8 +88,23 @@ const surplusListingSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+
+    // Food image uploaded by provider
+    image: {
+      url: {
+        type: String,
+        default: "",
+      },
+      publicId: {
+        type: String,
+        default: "",
+      },
+    },
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model("SurplusListing", surplusListingSchema);
+module.exports = mongoose.model(
+  "SurplusListing",
+  surplusListingSchema
+);

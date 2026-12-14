@@ -5,23 +5,48 @@ const router = express.Router();
 const {
   createSurplusListing,
   getSurplusListings,
-  getMySurplusListings
+  getMySurplusListings,
 } = require("../controllers/surplusController");
 
 const {
   protect,
-  authorizeRoles
+  authorizeRoles,
 } = require("../middleware/authMiddleware");
 
-// PROVIDER CREATES A SURPLUS LISTING
+const uploadFoodImage = require("../middleware/uploadFoodImage");
+
+const providerAdminAuthorization = authorizeRoles("provider", "admin");
+
+const handlers = {
+  protect,
+  authorizeRoles,
+  providerAdminAuthorization,
+  uploadFoodImage,
+  createSurplusListing,
+};
+
+console.log("\n========== FOODRESQ ROUTE DIAGNOSTIC ==========");
+
+for (const [name, handler] of Object.entries(handlers)) {
+  console.log(`${name}: ${typeof handler}`);
+
+  if (typeof handler !== "function") {
+    throw new Error(
+      `FOODRESQ FIX REQUIRED: ${name} is not a function. Check its export/import.`
+    );
+  }
+}
+
+console.log("================================================\n");
+
 router.post(
   "/",
   protect,
-  authorizeRoles("provider", "admin"),
+  providerAdminAuthorization,
+  uploadFoodImage,
   createSurplusListing
 );
 
-// PROVIDER VIEWS THEIR OWN LISTINGS
 router.get(
   "/my-listings",
   protect,
@@ -29,7 +54,6 @@ router.get(
   getMySurplusListings
 );
 
-// CUSTOMERS, NGOS AND PROVIDERS VIEW AVAILABLE LISTINGS
 router.get(
   "/",
   protect,

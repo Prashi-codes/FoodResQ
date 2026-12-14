@@ -30,6 +30,10 @@ function CreateSurplus() {
 
   const [pickupLocation, setPickupLocation] = useState(null);
 
+  // Optional food image selected by the provider.
+  const [foodImage, setFoodImage] = useState(null);
+  const [foodImagePreview, setFoodImagePreview] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [profileLoading, setProfileLoading] = useState(true);
   const [error, setError] = useState("");
@@ -92,6 +96,41 @@ function CreateSurplus() {
     }));
   }
 
+  function handleFoodImageChange(e) {
+    const file = e.target.files?.[0];
+
+    setError("");
+    setFoodImage(null);
+    setFoodImagePreview("");
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Please choose a JPG, PNG or WEBP image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Food image must be 5 MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+
+    setFoodImage(file);
+    setFoodImagePreview(URL.createObjectURL(file));
+  }
+
+  useEffect(() => {
+    return () => {
+      if (foodImagePreview) {
+        URL.revokeObjectURL(foodImagePreview);
+      }
+    };
+  }, [foodImagePreview]);
+
   async function handleSubmit(e) {
     e.preventDefault();
 
@@ -142,27 +181,48 @@ function CreateSurplus() {
     setLoading(true);
 
     try {
+      // Send multipart/form-data so the backend can receive the image.
+      // Do not set Content-Type manually; the browser adds the boundary.
+      const listingData = new FormData();
+
+      listingData.append("foodName", formData.foodName.trim());
+      listingData.append("category", formData.category);
+      listingData.append(
+        "quantityAvailable",
+        String(Number(formData.quantityAvailable))
+      );
+      listingData.append("unit", formData.unit);
+      listingData.append("price", String(Number(formData.price)));
+      listingData.append("pickupAddress", formData.pickupAddress.trim());
+      listingData.append(
+        "location",
+        JSON.stringify({
+          latitude: pickupLocation.latitude,
+          longitude: pickupLocation.longitude,
+        })
+      );
+      listingData.append(
+        "preparedAt",
+        formData.preparedAt
+          ? new Date(formData.preparedAt).toISOString()
+          : new Date().toISOString()
+      );
+      listingData.append(
+        "availableUntil",
+        new Date(formData.availableUntil).toISOString()
+      );
+      listingData.append("description", formData.description);
+
+      if (foodImage) {
+        listingData.append("foodImage", foodImage);
+      }
+
       const response = await fetch(`${API_BASE_URL}/surplus`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          ...formData,
-          quantityAvailable: Number(formData.quantityAvailable),
-          price: Number(formData.price),
-          location: {
-            latitude: pickupLocation.latitude,
-            longitude: pickupLocation.longitude,
-          },
-          preparedAt: formData.preparedAt
-            ? new Date(formData.preparedAt).toISOString()
-            : new Date().toISOString(),
-          availableUntil: new Date(
-            formData.availableUntil
-          ).toISOString(),
-        }),
+        body: listingData,
       });
 
       const data = await response.json();
@@ -352,6 +412,55 @@ function CreateSurplus() {
                 />
                 <small>Enter 0 if you are offering the food for free.</small>
               </div>
+            </div>
+          </section>
+
+          {/* FOOD IMAGE */}
+          <section className="surplus-form-section">
+            <div className="surplus-section-heading">
+              <div className="surplus-section-icon">📷</div>
+              <div>
+                <h2>Food Image</h2>
+                <p>Add a clear photo so customers can see what you are offering.</p>
+              </div>
+            </div>
+
+            <div className="surplus-image-upload">
+              <label htmlFor="foodImage" className="surplus-image-upload-label">
+                <span className="surplus-image-upload-icon">＋</span>
+                <strong>{foodImage ? "Change food image" : "Choose food image"}</strong>
+                <small>JPG, PNG or WEBP · Maximum 5 MB · Optional</small>
+              </label>
+
+              <input
+                id="foodImage"
+                name="foodImage"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFoodImageChange}
+                className="surplus-image-file-input"
+              />
+
+              {foodImagePreview && (
+                <div className="surplus-image-preview">
+                  <img src={foodImagePreview} alt="Selected food preview" />
+                  <div className="surplus-image-preview-details">
+                    <strong>{foodImage.name}</strong>
+                    <span>{(foodImage.size / (1024 * 1024)).toFixed(2)} MB</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFoodImage(null);
+                        setFoodImagePreview("");
+                        const input = document.getElementById("foodImage");
+                        if (input) input.value = "";
+                      }}
+                    >
+                      Remove image
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
 

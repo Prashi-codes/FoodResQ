@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API_BASE_URL from "../services/api";
@@ -522,6 +521,7 @@ function CustomerDashboard() {
               <div className="customer-food-grid">
                 {foods.map((food) => {
                   const provider = food.provider || {};
+                  const foodImageUrl = food.image?.url;
 
                   return (
                     <article
@@ -536,6 +536,26 @@ function CustomerDashboard() {
                         <span className="customer-food-status">
                           {food.status}
                         </span>
+                      </div>
+
+                      {/* PROVIDER-UPLOADED FOOD IMAGE */}
+                      <div className="customer-food-image-wrapper">
+                        {foodImageUrl ? (
+                          <img
+                            className="customer-food-image"
+                            src={foodImageUrl}
+                            alt={food.foodName || "Surplus food"}
+                            loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                            }}
+                          />
+                        ) : (
+                          <div className="customer-food-image-placeholder">
+                            <span>🥗</span>
+                            <p>Food image not available</p>
+                          </div>
+                        )}
                       </div>
 
                       <div className="customer-food-card-title">
@@ -669,6 +689,20 @@ function CustomerDashboard() {
             </span>
 
             <h2>{selectedFood.foodName}</h2>
+
+            {/* SAME PROVIDER-UPLOADED IMAGE IN REQUEST MODAL */}
+            {selectedFood.image?.url ? (
+              <img
+                className="customer-modal-food-image"
+                src={selectedFood.image.url}
+                alt={selectedFood.foodName || "Surplus food"}
+              />
+            ) : (
+              <div className="customer-modal-food-image-placeholder">
+                <span>🥗</span>
+                <p>Food image not available</p>
+              </div>
+            )}
 
             <p className="customer-modal-description">
               Submit a collection request for this surplus food listing.
